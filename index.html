@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bam — Atleta Híbrido</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080809;
+  --bg2: #0f0f11;
+  --bg3: #161619;
+  --bg4: #1c1c20;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.12);
+  --border3: rgba(255,255,255,0.18);
+  --text: #efefef;
+  --text2: #7a7a8a;
+  --text3: #444455;
+  --purple: #a78bfa;
+  --purple2: #7c3aed;
+  --purple-bg: rgba(167,139,250,0.08);
+  --purple-glow: rgba(167,139,250,0.15);
+  --green: #34d399;
+  --green-bg: rgba(52,211,153,0.08);
+  --amber: #fbbf24;
+  --amber-bg: rgba(251,191,36,0.08);
+  --red: #f87171;
+  --red-bg: rgba(248,113,113,0.08);
+  --blue: #60a5fa;
+  --blue-bg: rgba(96,165,250,0.08);
+  --strava: #fc4c02;
+  --strava-bg: rgba(252,76,2,0.1);
+  --r: 8px;
+  --r2: 12px;
+  --r3: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(167,139,250,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167,139,250,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 5rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.header-brand { display: flex; align-items: center; gap: 10px; }
+.brand-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 0 12px var(--purple);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.8); }
+}
+.header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+.header-sub { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+.countdown-wrap { text-align: right; }
+.countdown-num {
+  font-size: 32px; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--purple);
+  line-height: 1;
+  text-shadow: 0 0 20px rgba(167,139,250,0.4);
+}
+.countdown-lbl { font-size: 10px; color: var(--text3); margin-top: 3px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ── NAV ── */
+.nav-wrap {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(8,8,9,0.92);
+  backdrop-filter: blur(12px);
+  margin: 0 -1rem 1.5rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.nav {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px 0;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav button {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--r);
+  font-size: 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  color: var(--text3);
+  transition: all 0.15s;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.nav button.active {
+  background: var(--purple-bg);
+  color: var(--purple);
+  border: 1px solid rgba(167,139,250,0.2);
+}
+.nav button:hover:not(.active) { color: var(--text2); }
+
+.section { display: none; animation: fadeIn 0.2s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── METRIC GRID ── */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.mc {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 14px 16px;
+  transition: border-color 0.2s;
+}
+.mc:hover { border-color: var(--border2); }
+.mc .lbl { font-size: 10px; color: var(--text3); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
+.mc .val { font-size: 24px; font-weight: 700; font-family: 'JetBrains Mono', monospace; line-height: 1; }
+.mc .sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.mc.purple { background: var(--purple-bg); border-color: rgba(167,139,250,0.15); }
+.mc.purple .val { color: var(--purple); }
+.mc.purple .lbl { color: rgba(167,139,250,0.6); }
+.mc.green { background: var(--green-bg); border-color: rgba(52,211,153,0.15); }
+.mc.green .val { color: var(--green); }
+.mc.green .lbl { color: rgba(52,211,153,0.6); }
+.mc.amber { background: var(--amber-bg); border-color: rgba(251,191,36,0.15); }
+.mc.amber .val { color: var(--amber); }
+.mc.amber .lbl { color: rgba(251,191,36,0.6); }
+.mc.blue { background: var(--blue-bg); border-color: rgba(96,165,250,0.15); }
+.mc.blue .val { color: var(--blue); }
+.mc.blue .lbl { color: rgba(96,165,250,0.6); }
+.mc.red { background: var(--red-bg); border-color: rgba(248,113,113,0.15); }
+.mc.red .val { color: var(--red); }
+.mc.red .lbl { color: rgba(248,113,113,0.6); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r3);
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.card-title {
+  font-size: 10px; font-weight: 600;
+  color: var(--text3);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── PROGRESS BARS ── */
+.pb-wrap { margin-bottom: 12px; }
+.pb-lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+.pb-lbl span:last-child { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text3); }
+.pb { height: 3px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.pb .fill { height: 100%; border-radius: 2px; transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+
+/* ── BADGES ── */
+.badge {
+  font-size: 10px; padding: 3px 8px;
+  border-radius: 20px; font-weight: 600;
+  white-space: nowrap;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.03em;
+}
+.b-strength { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.2); }
+.b-running { background: var(--green-bg); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+.b-hyrox { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
+.b-cardio { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(96,165,250,0.2); }
+.b-ok { background: var(--green-bg); color: var(--green); border: 1px solid rgba(52,211,153,0.15); }
+.b-strava { background: var(--strava-bg); color: var(--strava); border: 1px solid rgba(252,76,2,0.2); }
+
+/* ── WEEK DOTS ── */
+.week-dots { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+.wd { flex: 1; text-align: center; }
+.dot {
+  width: 34px; height: 34px; border-radius: 50%;
+  margin: 0 auto 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-family: 'JetBrains Mono', monospace;
+  border: 1px solid var(--border);
+  color: var(--text3); cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 600;
+}
+.dot.today { border-color: var(--border3); color: var(--text2); }
+.dot.s { background: var(--purple-bg); color: var(--purple); border-color: rgba(167,139,250,0.3); }
+.dot.r { background: var(--green-bg); color: var(--green); border-color: rgba(52,211,153,0.3); }
+.dot.h { background: var(--amber-bg); color: var(--amber); border-color: rgba(251,191,36,0.3); }
+.dot.c { background: var(--blue-bg); color: var(--blue); border-color: rgba(96,165,250,0.3); }
+.dot.rest { background: rgba(255,255,255,0.02); color: var(--text3); border-style: dashed; }
+.dl { font-size: 9px; color: var(--text3); letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* ── LOG ITEMS ── */
+.log-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px;
+  background: var(--bg3);
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+  transition: border-color 0.15s;
+  position: relative;
+}
+.log-item:hover { border-color: var(--border2); }
+.log-main { font-size: 13px; color: var(--text); font-weight: 500; }
+.log-sub { font-size: 11px; color: var(--text3); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+.log-delete {
+  position: absolute; top: 8px; right: 8px;
+  background: none; border: none; cursor: pointer;
+  color: var(--text3); font-size: 14px; padding: 2px 5px;
+  border-radius: 4px; transition: all 0.15s;
+  opacity: 0;
+}
+.log-item:hover .log-delete { opacity: 1; }
+.log-delete:hover { color: var(--red); background: var(--red-bg); }
+
+/* ── FORMS ── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.one { grid-template-columns: 1fr; }
+.fg { display: flex; flex-direction: column; gap: 5px; }
+.fg label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600; }
+.fg input, .fg select, .fg textarea {
+  padding: 9px 11px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  font-size: 13px;
+  background: var(--bg3);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(167,139,250,0.08);
+}
+.fg input[readonly] { background: var(--bg); color: var(--text2); cursor: default; }
+.fg select option { background: var(--bg3); }
+
+.btn {
+  width: 100%; padding: 10px 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  cursor: pointer;
+  font-size: 13px; font-weight: 600;
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  margin-top: 8px;
+  transition: all 0.15s;
+  letter-spacing: 0.02em;
+}
+.btn:hover { background: var(--purple-bg); border-color: rgba(167,139,250,0.3); color: var(--purple); }
+.btn.primary {
+  background: var(--purple-bg);
+  border-color: rgba(167,139,250,0.3);
+  color: var(--purple);
+}
+.btn.primary:hover {
+  background: rgba(167,139,250,0.2);
+  box-shadow: 0 0 20px rgba(167,139,250,0.1);
+}
+.btn.strava-btn {
+  background: var(--strava-bg);
+  border-color: rgba(252,76,2,0.3);
+  color: var(--strava);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn.strava-btn:hover { background: rgba(252,76,2,0.2); }
+.btn.sm { width: auto; padding: 6px 12px; font-size: 12px; margin-top: 0; }
+.btn.danger:hover { background: var(--red-bg); border-color: rgba(248,113,113,0.3); color: var(--red); }
+
+/* ── CHART ── */
+.chart-wrap { position: relative; width: 100%; height: 180px; margin-top: 8px; }
+.chart-wrap.tall { height: 220px; }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+/* ── TAG ROW ── */
+.tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+/* ── GOAL / PR ROWS ── */
+.goal-row, .pr-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.goal-row:last-child, .pr-row:last-child { border-bottom: none; }
+.goal-name, .pr-name { font-size: 14px; color: var(--text); font-weight: 500; }
+.goal-meta, .pr-meta { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+.pr-val { font-size: 15px; font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; text-align: right; }
+
+/* ── STRAVA SECTION ── */
+.strava-connect {
+  background: linear-gradient(135deg, rgba(252,76,2,0.06) 0%, rgba(252,76,2,0.02) 100%);
+  border: 1px solid rgba(252,76,2,0.15);
+  border-radius: var(--r3);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.strava-logo { font-size: 28px; margin-bottom: 8px; }
+.strava-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.strava-desc { font-size: 12px; color: var(--text2); margin-bottom: 14px; line-height: 1.5; }
+.strava-connected {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(52,211,153,0.06);
+  border: 1px solid rgba(52,211,153,0.15);
+  border-radius: var(--r2);
+  padding: 10px 14px;
+  margin-bottom: 1rem;
+  font-size: 13px;
+  font-weight: 500;
+}
+.strava-connected .dot-live {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+.strava-activity {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.strava-act-name { font-size: 13px; font-weight: 500; }
+.strava-act-meta { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+.strava-config {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 14px;
+  margin-bottom: 1rem;
+}
+.strava-config-title { font-size: 11px; color: var(--text3); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+.config-row { display: flex; gap: 8px; align-items: flex-end; }
+.config-row .fg { flex: 1; }
+
+/* ── HIGH-LOW PLAN ── */
+.plan-day {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.plan-day:last-child { border-bottom: none; }
+.plan-day-label {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  flex-shrink: 0;
+}
+.plan-day-label.high { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.2); }
+.plan-day-label.mod { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(96,165,250,0.2); }
+.plan-day-label.low { background: var(--green-bg); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+.plan-day-label.rest { background: var(--bg4); color: var(--text3); border: 1px dashed var(--border2); }
+.plan-day-info { flex: 1; }
+.plan-day-name { font-size: 13px; font-weight: 600; }
+.plan-day-type { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.plan-day-tip { font-size: 11px; color: var(--text3); margin-top: 4px; line-height: 1.4; }
+.plan-intensity {
+  font-size: 10px; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+/* ── AUDIT SECTION ── */
+.audit-scale {
+  display: flex; gap: 6px; margin-top: 6px;
+}
+.audit-btn {
+  flex: 1; padding: 8px 4px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'JetBrains Mono', monospace;
+  text-align: center;
+}
+.audit-btn.selected {
+  background: var(--purple-bg);
+  border-color: rgba(167,139,250,0.3);
+  color: var(--purple);
+}
+.audit-result {
+  margin-top: 14px; padding: 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  font-size: 13px; line-height: 1.5;
+  display: none;
+}
+.audit-result.show { display: block; }
+
+/* ── ACHIEVEMENT TOAST ── */
+#achievement-overlay {
+  position: fixed;
+  top: 20px; right: 20px;
+  z-index: 1000;
+  display: flex; flex-direction: column; gap: 8px;
+  max-width: 300px;
+  pointer-events: none;
+}
+.achievement-toast {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r2);
+  padding: 12px 14px;
+  display: flex; align-items: flex-start; gap: 10px;
+  animation: slideIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+.achievement-toast.fade-out {
+  animation: slideOut 0.3s ease forwards;
+}
+@keyframes slideIn {
+  from { transform: translateX(120%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(120%); opacity: 0; }
+}
+.ach-icon { font-size: 22px; flex-shrink: 0; }
+.ach-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.ach-desc { font-size: 11px; color: var(--text2); line-height: 1.4; }
+
+/* ── MINI TOAST ── */
+#toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 9px 20px;
+  border-radius: 20px;
+  font-size: 12px; font-weight: 500;
+  z-index: 999;
+  transition: opacity 0.3s;
+  opacity: 0; pointer-events: none;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+}
+
+/* ── STATS TABS ── */
+.stats-nav {
+  display: flex; gap: 4px;
+  background: var(--bg3);
+  padding: 3px;
+  border-radius: var(--r);
+  margin-bottom: 14px;
+}
+.stats-nav button {
+  flex: 1; padding: 6px;
+  border: none; background: transparent;
+  color: var(--text3); font-size: 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500; cursor: pointer;
+  border-radius: 6px; transition: all 0.15s;
+}
+.stats-nav button.active {
+  background: var(--bg4);
+  color: var(--text);
+  border: 1px solid var(--border2);
+}
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 10px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 10px; margin-top: 4px;
+}
+
+/* ── INFO BOX ── */
+.info-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--purple);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+.info-box.green { border-left-color: var(--green); }
+.info-box.amber { border-left-color: var(--amber); }
+.info-box.strava { border-left-color: var(--strava); }
+
+/* ── PRED BOX ── */
+.pred-box {
+  margin-top: 12px; padding: 12px;
+  background: var(--bg3);
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+}
+.pred-lbl { font-size: 10px; color: var(--text3); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+
+/* ── RACE PROGRESS ── */
+.race-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 14px;
+  margin-bottom: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.race-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--green);
+}
+.race-card.done::before { background: var(--purple); }
+.race-card.upcoming::before { background: var(--amber); }
+.race-name { font-size: 14px; font-weight: 600; }
+.race-meta { font-size: 11px; color: var(--text3); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+.race-status {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 8px; font-size: 12px; color: var(--text2);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 480px) {
+  .form-row.three { grid-template-columns: 1fr 1fr; }
+  .metric-grid { grid-template-columns: repeat(2, 1fr); }
+  .countdown-num { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<div id="achievement-overlay"></div>
+<div id="toast"></div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>Bam — Atleta Híbrido</h1>
+        <div class="header-sub">Fuerza · Running · Hyrox · Melbourne DEC 2026</div>
+      </div>
+    </div>
+    <div class="countdown-wrap">
+      <div class="countdown-num" id="countdown-days">—</div>
+      <div class="countdown-lbl">días para Hyrox</div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-wrap">
+    <nav class="nav">
+      <button class="active" onclick="switchTab('dashboard',this)">Dashboard</button>
+      <button onclick="switchTab('plan',this)">Plan Híbrido</button>
+      <button onclick="switchTab('workout',this)">Entreno</button>
+      <button onclick="switchTab('strava',this)">Strava</button>
+      <button onclick="switchTab('stats',this)">Estadísticas</button>
+      <button onclick="switchTab('body',this)">Cuerpo</button>
+      <button onclick="switchTab('nutrition',this)">Nutrición</button>
+      <button onclick="switchTab('prs',this)">PRs</button>
+    </nav>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       DASHBOARD
+  ══════════════════════════════════════ -->
+  <div id="tab-dashboard" class="section active">
+
+    <!-- Meta Melbourne -->
+    <div class="card" style="background: linear-gradient(135deg, rgba(167,139,250,0.06) 0%, rgba(52,211,153,0.04) 100%); border-color: rgba(167,139,250,0.15);">
+      <div class="card-title">Meta Melbourne DEC 2026</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <span class="badge b-hyrox">Hyrox Sub 60 min</span>
+        <span class="badge b-running">Media #1 Sub 1:35</span>
+        <span class="badge b-running">Media #2 Sub 1:32</span>
+        <span class="badge b-strength">Peso 70–75 kg</span>
+      </div>
+      <div id="race-progress-dash"></div>
+    </div>
+
+    <div class="metric-grid">
+      <div class="mc purple">
+        <div class="lbl">VO2 Max</div>
+        <div class="val">57</div>
+        <div class="sub">Excelente · 32 años</div>
+      </div>
+      <div class="mc green">
+        <div class="lbl">Media PR</div>
+        <div class="val">1:39</div>
+        <div class="sub">Objetivo: 1:35</div>
+      </div>
+      <div class="mc amber">
+        <div class="lbl">Peso actual</div>
+        <div class="val" id="dash-peso">63.9</div>
+        <div class="sub">Meta: 70–75 kg</div>
+      </div>
+      <div class="mc">
+        <div class="lbl">Entrenos sem.</div>
+        <div class="val" id="dash-week-count">0</div>
+        <div class="sub">esta semana</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Esta semana</div>
+      <div class="week-dots" id="week-display"></div>
+      <div class="pb-wrap">
+        <div class="pb-lbl"><span>Fuerza — objetivo 3 sesiones</span><span id="prog-s-lbl">0/3</span></div>
+        <div class="pb"><div class="fill" id="fill-s" style="width:0%;background:var(--purple)"></div></div>
+      </div>
+      <div class="pb-wrap">
+        <div class="pb-lbl"><span>Running — objetivo 25 km</span><span id="prog-r-lbl">0 / 25 km</span></div>
+        <div class="pb"><div class="fill" id="fill-r" style="width:0%;background:var(--green)"></div></div>
+      </div>
+      <div class="pb-wrap">
+        <div class="pb-lbl"><span>Calorías promedio — meta 2800 kcal</span><span id="prog-k-lbl">— / 2800</span></div>
+        <div class="pb"><div class="fill" id="fill-k" style="width:0%;background:var(--amber)"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Últimos entrenamientos</div>
+      <div id="recent-list"><p style="font-size:13px;color:var(--text3)">Sin entrenamientos aún. ¡Registra el primero!</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Logros desbloqueados</div>
+      <div id="achievements-list" style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--text3)">Completa tu primer entreno para empezar a desbloquear logros.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PLAN HÍBRIDO (TCM High-Low Method)
+  ══════════════════════════════════════ -->
+  <div id="tab-plan" class="section">
+
+    <div class="info-box" style="margin-bottom:14px;">
+      <strong>Metodología High-Low</strong> — Tailored Coaching Method (Cody McBroom). Agrupa los estresores de alta intensidad el mismo día para tener 48h de recuperación completa. Es mejor estar completamente exhausto el lunes y recuperado el miércoles que estar "medio cansado" todos los días.
+    </div>
+
+    <div class="card">
+      <div class="card-title">Split Semanal — 4 días fuerza / 3 días running</div>
+
+      <div class="plan-day">
+        <div class="plan-day-label high">L</div>
+        <div class="plan-day-info">
+          <div class="plan-day-name">Lunes — Piernas (Fuerza) + Tempo Run</div>
+          <div class="plan-day-type"><span class="badge b-strength">Fuerza</span> <span class="badge b-running" style="margin-left:4px">Tempo</span></div>
+          <div class="plan-day-tip">Alta intensidad CNS. Golpea las piernas fuerte, luego 6-8h después el tempo. Permite 48h de recuperación completa.</div>
+        </div>
+        <div class="plan-intensity" style="color:var(--red)">ALTA</div>
+      </div>
+
+      <div class="plan-day">
+        <div class="plan-day-label mod">M</div>
+        <div class="plan-day-info">
+          <div class="plan-day-name">Martes — Tren Superior (Hipertrofia)</div>
+          <div class="plan-day-type"><span class="badge b-strength">Upper Body</span></div>
+          <div class="plan-day-tip">Moderado. Mantiene el sistema activo mientras las piernas descansan. Press inclinado, dominadas, remo, laterales.</div>
+        </div>
+        <div class="plan-intensity" style="color:var(--amber)">MEDIA</div>
+      </div>
+
+      <div class="plan-day">
+        <div class="plan-day-label low">X</div>
+        <div class="plan-day-info">
+          <div class="plan-day-name">Miércoles — Easy Run (Zona 2)</div>
+          <div class="plan-day-type"><span class="badge b-running">Z2 Fácil</span></div>
+          <div class="plan-day-tip">Recuperación activa. Ritmo disgustingly easy — deberías poder mantener una conversación. Construye el motor aeróbico.</div>
+        </div>
+        <div class="plan-intensity" style="color:var(--green)">BAJA</div>
+      </div>
+
+      <div class="plan-day">
+        <div class="plan-day-label high">J</div>
+        <div class="plan-day-info">
+          <div class="plan-day-name">Jueves — Piernas (Potencia/Volumen)</div>
+          <div class="plan-day-type"><span class="badge b-strength">Piernas Vol.2</span></div>
+          <div class="plan-day-tip">Box jumps primero para activar el sistema nervioso, luego zancadas. Trap bar o Safety bar para proteger articulaciones.</div>
+        </div>
+        <div class="plan-intensity" style="color:var(--red)">ALTA</div>
+      </div>
+
+      <div class="plan-day">
+        <div class="plan-day-label mod">V</div>
+        <div class="plan-day-info">
+          <div class="plan-day-name">Viernes — Tren Superior + Movilidad</div>
+          <div class="plan-day-type"><span class="badge b-strength">Upper</span> <span class="badge b-cardio" style="margin-left:4px">Movilidad</span></div>
+          <div class="plan-day-tip">Press hombros, face pulls, core anti-rotación. Circuito de movilidad de cadera y columna para el Long Run del sábado.</div>
+        </div>
+        <div class="plan-intensity" style="color:var(--amber)">MEDIA</div>
+      </div>
+
+      <div class="plan-day">
+        <div class="plan-day-label low">S</div>
+        <div class="plan-day-info">
+          <div class="plan-day-name">Sábado — Long Run</div>
+          <div class="plan-day-type"><span class="badge b-running">Long Run</span></div>
+          <div class="plan-day-tip">Baja intensidad, alto volumen. El "Gran Motor". Construye la base aeróbica para Melbourne. Z1-Z2 todo el tiempo.</div>
+        </div>
+        <div class="plan-intensity" style="color:var(--green)">BAJA</div>
+      </div>
+
+      <div class="plan-day">
+        <div class="plan-day-label rest">D</div>
+        <div class="plan-day-info">
+          <div class="plan-day-name">Domingo — Descanso total</div>
+          <div class="plan-day-type"><span style="font-size:11px;color:var(--text3)">Recuperación pasiva</span></div>
+          <div class="plan-day-tip">Sin entrenamientos. Caminar ligero si acaso. El descanso ES parte del entrenamiento.</div>
+        </div>
+        <div class="plan-intensity">REST</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Regla de las 6-8 horas</div>
+      <div class="info-box" style="margin-bottom:0">
+        Si entrenas fuerza y corres el mismo día (Lunes), deja <strong>mínimo 6-8 horas</strong> entre sesiones. El entrenamiento de fuerza activa mTOR (construcción muscular) y el cardio activa AMPK. Si los combinas muy pronto, el AMPK amortigua la señal de mTOR. Separarlos maximiza adaptaciones de ambos estímulos.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tu Audit de Bias — ¿Fuerza o Resistencia?</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:14px;">Evalúate honestamente del 1 al 5 para saber hacia dónde priorizar.</p>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:500;margin-bottom:4px;">Fuerza — ¿Puedes hacer 10+ dominadas o deadlift 2× tu peso?</div>
+        <div class="audit-scale" id="audit-strength">
+          <button class="audit-btn" onclick="setAudit('strength',1,this)">1</button>
+          <button class="audit-btn" onclick="setAudit('strength',2,this)">2</button>
+          <button class="audit-btn" onclick="setAudit('strength',3,this)">3</button>
+          <button class="audit-btn" onclick="setAudit('strength',4,this)">4</button>
+          <button class="audit-btn" onclick="setAudit('strength',5,this)">5</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:500;margin-bottom:4px;">Resistencia — ¿Puedes correr 60+ min en Z2 sin parar?</div>
+        <div class="audit-scale" id="audit-endurance">
+          <button class="audit-btn" onclick="setAudit('endurance',1,this)">1</button>
+          <button class="audit-btn" onclick="setAudit('endurance',2,this)">2</button>
+          <button class="audit-btn" onclick="setAudit('endurance',3,this)">3</button>
+          <button class="audit-btn" onclick="setAudit('endurance',4,this)">4</button>
+          <button class="audit-btn" onclick="setAudit('endurance',5,this)">5</button>
+        </div>
+      </div>
+
+      <div class="audit-result" id="audit-result"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Nutrición — El "Hybrid Tax"</div>
+      <div class="info-box amber">
+        El mayor error de los atletas híbridos es de nutrición, no de entrenamiento. El doble estímulo requiere un <strong>20-30% más de carbohidratos</strong> que un atleta de solo fuerza. Si no pagas el "Hybrid Tax", te quedas sin energía a mitad de semana.
+      </div>
+      <div class="metric-grid" style="margin-bottom:0">
+        <div class="mc amber">
+          <div class="lbl">Meta carbos</div>
+          <div class="val">350–420</div>
+          <div class="sub">g/día</div>
+        </div>
+        <div class="mc purple">
+          <div class="lbl">Meta proteína</div>
+          <div class="val">160–180</div>
+          <div class="sub">g/día (2.2×kg)</div>
+        </div>
+        <div class="mc">
+          <div class="lbl">Kcal objetivo</div>
+          <div class="val">2800–3000</div>
+          <div class="sub">días de entreno</div>
+        </div>
+        <div class="mc green">
+          <div class="lbl">Kcal descanso</div>
+          <div class="val">2200–2400</div>
+          <div class="sub">días de descanso</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════
+       WORKOUT
+  ══════════════════════════════════════ -->
+  <div id="tab-workout" class="section">
+    <div class="card">
+      <div class="card-title">Registrar entreno</div>
+      <div class="form-row">
+        <div class="fg">
+          <label>Tipo de entreno</label>
+          <select id="w-type" onchange="toggleFields()">
+            <option value="strength">Fuerza / Gym</option>
+            <option value="running">Running</option>
+            <option value="hyrox">Hyrox / Simulacro</option>
+            <option value="cardio">Cardio Aeróbico</option>
+          </select>
+        </div>
+        <div class="fg"><label>Fecha</label><input type="date" id="w-date"></div>
+      </div>
+
+      <!-- Fuerza -->
+      <div id="sf">
+        <div class="info-box" style="margin-bottom:10px;">
+          <strong>High-Low:</strong> Si es lunes, combina con Tempo Run después de 6-8h. Si es jueves, prioriza movimientos de potencia primero.
+        </div>
+        <div class="form-row three">
+          <div class="fg"><label>Ejercicio principal</label><input type="text" id="w-ex" placeholder="Trap Bar Deadlift..."></div>
+          <div class="fg"><label>Series × Reps</label><input type="text" id="w-sets" placeholder="5×5"></div>
+          <div class="fg"><label>Peso (kg)</label><input type="number" id="w-kg" placeholder="100"></div>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Sesión TCM</label>
+            <select id="w-session-type">
+              <option>Lunes — Piernas Fuerza</option>
+              <option>Martes — Tren Superior</option>
+              <option>Jueves — Piernas Potencia</option>
+              <option>Viernes — Upper + Movilidad</option>
+              <option>Sesión libre</option>
+            </select>
+          </div>
+          <div class="fg"><label>Volumen calculado (kg)</label><input type="text" id="w-vol-calc" readonly placeholder="—"></div>
+        </div>
+      </div>
+
+      <!-- Running -->
+      <div id="rf" style="display:none">
+        <div class="form-row three">
+          <div class="fg"><label>Distancia (km)</label><input type="number" id="w-km" placeholder="12" step="0.1" oninput="calcPace()"></div>
+          <div class="fg"><label>Tiempo (min)</label><input type="number" id="w-min" placeholder="55" oninput="calcPace()"></div>
+          <div class="fg"><label>Ritmo (min/km)</label><input type="text" id="w-pace" readonly placeholder="—"></div>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Tipo de sesión TCM</label>
+            <select id="w-run-type">
+              <option value="Z2">Fácil — Zona 2 (miércoles)</option>
+              <option value="Tempo">Tempo Run (lunes)</option>
+              <option value="Intervalos">Intervalos</option>
+              <option value="Long Run">Long Run (sábado)</option>
+              <option value="Progresivo">Progresivo</option>
+              <option value="Hyrox Sim">Simulacro Hyrox</option>
+            </select>
+          </div>
+          <div class="fg"><label>FC media (bpm)</label><input type="number" id="w-hr" placeholder="145"></div>
+        </div>
+      </div>
+
+      <!-- Hyrox -->
+      <div id="hf" style="display:none">
+        <div class="form-row three">
+          <div class="fg"><label>Tiempo total (min)</label><input type="number" id="w-htime" placeholder="65"></div>
+          <div class="fg"><label>Categoría</label><select id="w-hcat"><option>Singles</option><option>Doubles</option><option>Relay</option></select></div>
+          <div class="fg"><label>Tipo</label><select id="w-htype"><option>Simulacro completo</option><option>Estaciones parciales</option><option>Carrera Hyrox</option></select></div>
+        </div>
+      </div>
+
+      <!-- Cardio aeróbico -->
+      <div id="cf" style="display:none">
+        <div class="form-row three">
+          <div class="fg"><label>Actividad</label><select id="w-cardio-type"><option>Ciclismo</option><option>Natación</option><option>Remo</option><option>Elíptica</option><option>Caminata</option><option>Otro</option></select></div>
+          <div class="fg"><label>Duración (min)</label><input type="number" id="w-cardio-min" placeholder="45"></div>
+          <div class="fg"><label>FC media (bpm)</label><input type="number" id="w-cardio-hr" placeholder="130"></div>
+        </div>
+      </div>
+
+      <div class="fg" style="margin-top:6px"><label>RPE y notas</label><input type="text" id="w-notes" placeholder="RPE 7/10 · me sentí fuerte en el tempo..."></div>
+      <button class="btn primary" onclick="saveWorkout()">Guardar entreno ✓</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Historial de entrenos</div>
+      <div id="w-history"><p style="font-size:13px;color:var(--text3)">Sin entrenamientos aún.</p></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STRAVA
+  ══════════════════════════════════════ -->
+  <div id="tab-strava" class="section">
+
+    <div id="strava-not-connected">
+      <div class="strava-connect">
+        <div class="strava-logo">🟠</div>
+        <div class="strava-title">Conectar con Strava</div>
+        <div class="strava-desc">
+          Sincroniza tus actividades automáticamente. Garmin → Strava → Bam Tracker.<br>
+          Jala distancia, tiempo, ritmo, FC y zona de todas tus carreras.
+        </div>
+        <button class="btn strava-btn" onclick="connectStrava()" style="width:auto; display:inline-flex; margin-top:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>
+          Conectar con Strava
+        </button>
+      </div>
+
+      <div class="strava-config">
+        <div class="strava-config-title">Configuración de acceso</div>
+        <div class="info-box strava" style="margin-bottom:10px;">
+          Para conectar, necesitas un <strong>Access Token</strong> de Strava. Ver las instrucciones al final del README del repo para obtenerlo en 2 minutos.
+        </div>
+        <div class="form-row one">
+          <div class="fg">
+            <label>Access Token de Strava</label>
+            <input type="password" id="strava-token-input" placeholder="Pega tu access token aquí...">
+          </div>
+        </div>
+        <button class="btn strava-btn" onclick="saveStravaToken()" style="margin-top:0;">Guardar y conectar</button>
+      </div>
+    </div>
+
+    <div id="strava-connected" style="display:none">
+      <div class="strava-connected">
+        <div class="dot-live"></div>
+        <div style="flex:1">
+          <div style="font-weight:600" id="strava-athlete-name">Conectado a Strava</div>
+          <div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace" id="strava-athlete-meta">—</div>
+        </div>
+        <button class="btn sm danger" onclick="disconnectStrava()">Desconectar</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Actividades recientes de Strava</div>
+        <button class="btn" onclick="fetchStravaActivities()" style="margin-bottom:12px;">🔄 Actualizar actividades</button>
+        <div id="strava-activities-list"><p style="font-size:13px;color:var(--text3)">Presiona actualizar para cargar tus actividades.</p></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Stats Strava — últimos 30 días</div>
+        <div class="metric-grid" id="strava-stats-grid">
+          <div class="mc green"><div class="lbl">Total km</div><div class="val" id="s-km">—</div><div class="sub">corridos</div></div>
+          <div class="mc purple"><div class="lbl">Actividades</div><div class="val" id="s-acts">—</div><div class="sub">sesiones</div></div>
+          <div class="mc amber"><div class="lbl">Ritmo medio</div><div class="val" id="s-pace">—</div><div class="sub">min/km</div></div>
+          <div class="mc blue"><div class="lbl">Tiempo total</div><div class="val" id="s-time">—</div><div class="sub">horas</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Historial Strava importado</div>
+        <div id="strava-history-list"><p style="font-size:13px;color:var(--text3)">Sin actividades importadas aún.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       ESTADÍSTICAS
+  ══════════════════════════════════════ -->
+  <div id="tab-stats" class="section">
+
+    <div class="stats-nav">
+      <button class="active" onclick="switchStats('weekly',this)">Esta semana</button>
+      <button onclick="switchStats('monthly',this)">Este mes</button>
+      <button onclick="switchStats('progress',this)">Progreso</button>
+    </div>
+
+    <!-- WEEKLY -->
+    <div id="stats-weekly">
+      <div class="metric-grid" id="weekly-metrics">
+        <div class="mc green"><div class="lbl">Km corridos</div><div class="val" id="wk-km">0</div><div class="sub">esta semana</div></div>
+        <div class="mc purple"><div class="lbl">Sesiones gym</div><div class="val" id="wk-gym">0</div><div class="sub">esta semana</div></div>
+        <div class="mc amber"><div class="lbl">Volumen total</div><div class="val" id="wk-vol">0</div><div class="sub">kg levantados</div></div>
+        <div class="mc blue"><div class="lbl">Cardio extra</div><div class="val" id="wk-cardio">0</div><div class="sub">sesiones</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Km por día esta semana</div>
+        <div class="chart-wrap"><canvas id="weeklyKmChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Distribución de entrenos</div>
+        <div class="chart-wrap" style="height:160px"><canvas id="weeklyTypeChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- MONTHLY -->
+    <div id="stats-monthly" style="display:none">
+      <div class="metric-grid">
+        <div class="mc green"><div class="lbl">Km este mes</div><div class="val" id="mo-km">0</div><div class="sub">running</div></div>
+        <div class="mc purple"><div class="lbl">Sesiones mes</div><div class="val" id="mo-sessions">0</div><div class="sub">total entrenos</div></div>
+        <div class="mc amber"><div class="lbl">Días activos</div><div class="val" id="mo-days">0</div><div class="sub">este mes</div></div>
+        <div class="mc"><div class="lbl">Días rest.</div><div class="val" id="mo-rest">0</div><div class="sub">descanso</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Km por semana — último mes</div>
+        <div class="chart-wrap tall"><canvas id="monthlyKmChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Sesiones por semana</div>
+        <div class="chart-wrap"><canvas id="monthlySessionsChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div id="stats-progress" style="display:none">
+      <div class="card">
+        <div class="card-title">Progreso hacia medias maratones</div>
+        <div id="race-timeline"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Evolución de km semanales (últimas 8 sem)</div>
+        <div class="chart-wrap tall"><canvas id="progressKmChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Tendencia de ritmo en runs (últimos 10)</div>
+        <div class="chart-wrap"><canvas id="progressPaceChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CUERPO
+  ══════════════════════════════════════ -->
+  <div id="tab-body" class="section">
+    <div class="card" style="border-color:rgba(167,139,250,0.15)">
+      <div class="card-title">Línea base — InBody 06 Feb 2025</div>
+      <div class="metric-grid">
+        <div class="mc"><div class="lbl">Peso</div><div class="val">63.9</div><div class="sub">kg</div></div>
+        <div class="mc purple"><div class="lbl">Masa muscular</div><div class="val">29.3</div><div class="sub">kg</div></div>
+        <div class="mc"><div class="lbl">% Grasa</div><div class="val">17.6</div><div class="sub">% · 11.2 kg</div></div>
+        <div class="mc green"><div class="lbl">InBody score</div><div class="val">77</div><div class="sub">/100</div></div>
+      </div>
+      <div class="tag-row">
+        <span class="badge b-ok">Grasa visceral 4/10 ✓</span>
+        <span class="badge b-ok">TMB 1507 kcal</span>
+        <span class="badge b-ok">Agua corporal 38.5 L ✓</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Registrar medición</div>
+      <div class="form-row three">
+        <div class="fg"><label>Peso (kg)</label><input type="number" id="b-w" placeholder="65" step="0.1" oninput="calcLean()"></div>
+        <div class="fg"><label>% Grasa</label><input type="number" id="b-f" placeholder="16" step="0.1" oninput="calcLean()"></div>
+        <div class="fg"><label>Masa magra (calc.)</label><input type="text" id="b-lean" readonly placeholder="—"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Cintura (cm)</label><input type="number" id="b-waist" placeholder="75"></div>
+        <div class="fg"><label>Fecha</label><input type="date" id="b-date"></div>
+      </div>
+      <button class="btn primary" onclick="saveBody()">Guardar medición ✓</button>
+    </div>
+
+    <div class="metric-grid" id="body-current" style="display:none">
+      <div class="mc purple"><div class="lbl">Peso actual</div><div class="val" id="bc-w">—</div><div class="sub">kg</div></div>
+      <div class="mc green"><div class="lbl">Masa magra</div><div class="val" id="bc-lean">—</div><div class="sub">kg</div></div>
+      <div class="mc amber"><div class="lbl">% Grasa</div><div class="val" id="bc-fat">—</div><div class="sub">%</div></div>
+      <div class="mc"><div class="lbl">Para 70 kg</div><div class="val" id="bc-prog">—</div><div class="sub">kg restantes</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Evolución de peso</div>
+      <div class="chart-wrap tall"><canvas id="bodyChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       NUTRICIÓN
+  ══════════════════════════════════════ -->
+  <div id="tab-nutrition" class="section">
+    <div class="info-box amber">
+      <strong>Hybrid Tax:</strong> En días de entreno doble (lunes) apunta a 350-420g carbos. En días de descanso puedes bajar a 200-250g. Proteína constante: 160-180g/día.
+    </div>
+
+    <div class="card">
+      <div class="card-title">Registrar día nutricional</div>
+      <div class="form-row">
+        <div class="fg"><label>Calorías totales</label><input type="number" id="n-kcal" placeholder="2800"></div>
+        <div class="fg"><label>Proteína (g)</label><input type="number" id="n-p" placeholder="165"></div>
+      </div>
+      <div class="form-row three">
+        <div class="fg"><label>Carbos (g)</label><input type="number" id="n-c" placeholder="350"></div>
+        <div class="fg"><label>Grasas (g)</label><input type="number" id="n-f" placeholder="90"></div>
+        <div class="fg"><label>Fecha</label><input type="date" id="n-date"></div>
+      </div>
+      <button class="btn primary" onclick="saveNutrition()">Guardar nutrición ✓</button>
+    </div>
+
+    <div class="metric-grid">
+      <div class="mc"><div class="lbl">Kcal hoy</div><div class="val" id="nm-k">—</div></div>
+      <div class="mc purple"><div class="lbl">Proteína hoy</div><div class="val" id="nm-p">—</div><div class="sub">g</div></div>
+      <div class="mc"><div class="lbl">Prom. 7 días</div><div class="val" id="nm-avg">—</div><div class="sub">kcal</div></div>
+      <div class="mc amber"><div class="lbl">Balance</div><div class="val" id="nm-bal">—</div><div class="sub">vs meta 2900</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Macros — últimos 7 días</div>
+      <div class="chart-wrap" style="height:180px"><canvas id="macroChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PRs
+  ══════════════════════════════════════ -->
+  <div id="tab-prs" class="section">
+
+    <div class="card">
+      <div class="card-title">Medias maratones — Camino a Melbourne</div>
+      <div id="race-progress-prs"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">PRs Garmin / Strava — actuales</div>
+      <div class="pr-row">
+        <div><div class="pr-name">5 km</div><div class="pr-meta">Enero 2025</div></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="badge b-running">Running</span><div class="pr-val">20:21</div></div>
+      </div>
+      <div class="pr-row">
+        <div><div class="pr-name">10 km</div><div class="pr-meta">Septiembre 2025</div></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="badge b-running">Running</span><div class="pr-val">42:39</div></div>
+      </div>
+      <div class="pr-row">
+        <div><div class="pr-name">Media maratón</div><div class="pr-meta">Agosto 2025</div></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="badge b-running">Running</span><div class="pr-val">1:39:02</div></div>
+      </div>
+      <div class="pr-row">
+        <div><div class="pr-name">1 km</div><div class="pr-meta">Junio 2025</div></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="badge b-running">Running</span><div class="pr-val">3:41</div></div>
+      </div>
+      <div class="pr-row">
+        <div><div class="pr-name">1 milla</div><div class="pr-meta">Junio 2025</div></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="badge b-running">Running</span><div class="pr-val">6:12</div></div>
+      </div>
+      <div class="pred-box">
+        <div class="pred-lbl">Predicciones Garmin — Abril 2026</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <span class="badge b-ok">5K → 20:20</span>
+          <span class="badge b-ok">10K → 43:56</span>
+          <span class="badge b-ok">21K → 1:40:19</span>
+          <span class="badge b-ok">42K → 3:42:48</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Agregar nuevo PR</div>
+      <div class="form-row">
+        <div class="fg"><label>Ejercicio / Prueba</label><input type="text" id="pr-name" placeholder="Peso muerto, Media maratón..."></div>
+        <div class="fg"><label>Categoría</label>
+          <select id="pr-type">
+            <option value="strength">Fuerza</option>
+            <option value="running">Running</option>
+            <option value="hyrox">Hyrox</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Valor (tiempo o peso)</label><input type="text" id="pr-val" placeholder="1:35:00 / 160 kg / 58 min"></div>
+        <div class="fg"><label>Fecha</label><input type="date" id="pr-date"></div>
+      </div>
+      <button class="btn primary" onclick="savePR()">Guardar PR ✓</button>
+      <div id="pr-extra" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ══════════════════════════════════════════════════════════
+// STATE — persistencia total con localStorage
+// ══════════════════════════════════════════════════════════
+const STORAGE_KEY = 'bam_hybrid_v2';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : getDefaultState();
+  } catch(e) { return getDefaultState(); }
+}
+
+function getDefaultState() {
+  return {
+    workouts: [], body: [], nutrition: [], prs: [],
+    stravaToken: null, stravaAthlete: null, stravaActivities: [],
+    achievements: [], auditStrength: 0, auditEndurance: 0,
+    races: [
+      { id: 1, name: 'Media Maratón #1', target: 'Sub 1:35', date: '', result: '', status: 'upcoming' },
+      { id: 2, name: 'Media Maratón #2', target: 'Sub 1:32', date: '', result: '', status: 'upcoming' },
+      { id: 3, name: 'Hyrox Melbourne', target: 'Sub 60 min', date: '2026-12-06', result: '', status: 'upcoming' }
+    ]
+  };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e) {}
+}
+
+let S = loadState();
+
+// ── INIT ──
+const today = new Date().toISOString().split('T')[0];
+['w-date','b-date','n-date','pr-date'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.value = today;
+});
+
+const hyroxDate = new Date('2026-12-06');
+document.getElementById('countdown-days').textContent =
+  Math.ceil((hyroxDate - new Date()) / 86400000);
+
+// ══════════════════════════════════════════════════════════
+// TAB NAVIGATION
+// ══════════════════════════════════════════════════════════
+function switchTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'body') { renderBodyChart(); restoreBodyCurrent(); }
+  if (tab === 'nutrition') renderMacroChart();
+  if (tab === 'stats') renderAllStats();
+  if (tab === 'strava') checkStravaConnection();
+  if (tab === 'prs') renderRaceProgress('race-progress-prs');
+}
+
+function switchStats(view, btn) {
+  document.querySelectorAll('.stats-nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['weekly','monthly','progress'].forEach(v => {
+    document.getElementById('stats-' + v).style.display = v === view ? '' : 'none';
+  });
+  if (view === 'weekly') renderWeeklyStats();
+  if (view === 'monthly') renderMonthlyStats();
+  if (view === 'progress') renderProgressStats();
+}
+
+// ══════════════════════════════════════════════════════════
+// WORKOUT FORM
+// ══════════════════════════════════════════════════════════
+function toggleFields() {
+  const t = document.getElementById('w-type').value;
+  document.getElementById('sf').style.display = t === 'strength' ? '' : 'none';
+  document.getElementById('rf').style.display = t === 'running' ? '' : 'none';
+  document.getElementById('hf').style.display = t === 'hyrox' ? '' : 'none';
+  document.getElementById('cf').style.display = t === 'cardio' ? '' : 'none';
+}
+
+function calcPace() {
+  const km = parseFloat(document.getElementById('w-km').value);
+  const min = parseFloat(document.getElementById('w-min').value);
+  if (km > 0 && min > 0) {
+    const p = min / km, m = Math.floor(p), s = Math.round((p - m) * 60);
+    document.getElementById('w-pace').value = m + ':' + String(s).padStart(2, '0');
+  }
+  // update vol calc for strength
+  calcVol();
+}
+
+function calcVol() {
+  const sets = document.getElementById('w-sets').value;
+  const kg = parseFloat(document.getElementById('w-kg').value) || 0;
+  if (sets && kg) {
+    const p = sets.split('×');
+    if (p.length === 2) {
+      const vol = (parseFloat(p[0]) || 0) * (parseFloat(p[1]) || 0) * kg;
+      document.getElementById('w-vol-calc').value = vol > 0 ? vol + ' kg' : '—';
+    }
+  }
+}
+document.getElementById('w-sets').addEventListener('input', calcVol);
+document.getElementById('w-kg').addEventListener('input', calcVol);
+
+function saveWorkout() {
+  const type = document.getElementById('w-type').value;
+  const date = document.getElementById('w-date').value;
+  const notes = document.getElementById('w-notes').value;
+  let detail = '', km = 0, vol = 0, hr = 0, pace = '';
+
+  if (type === 'strength') {
+    const ex = document.getElementById('w-ex').value || 'Ejercicio';
+    const sets = document.getElementById('w-sets').value || '';
+    const kgVal = parseFloat(document.getElementById('w-kg').value) || 0;
+    const sessionType = document.getElementById('w-session-type').value;
+    if (sets) { const p = sets.split('×'); if (p.length === 2) vol = (parseFloat(p[0])||0)*(parseFloat(p[1])||0)*kgVal; }
+    detail = ex + (sets ? ' ' + sets : '') + (kgVal ? ' @ ' + kgVal + 'kg' : '') + ' · ' + sessionType.split('—')[0].trim();
+  } else if (type === 'running') {
+    km = parseFloat(document.getElementById('w-km').value) || 0;
+    pace = document.getElementById('w-pace').value;
+    hr = parseInt(document.getElementById('w-hr').value) || 0;
+    const rt = document.getElementById('w-run-type').value;
+    detail = rt + ' · ' + km + ' km' + (pace ? ' @ ' + pace + '/km' : '') + (hr ? ' · ' + hr + ' bpm' : '');
+  } else if (type === 'hyrox') {
+    const ht = document.getElementById('w-htime').value;
+    const hc = document.getElementById('w-hcat').value;
+    const htype = document.getElementById('w-htype').value;
+    detail = 'Hyrox ' + hc + ' — ' + htype + (ht ? ' · ' + ht + ' min' : '');
+    km = 8; // hyrox siempre 8km run internos
+  } else if (type === 'cardio') {
+    const ct = document.getElementById('w-cardio-type').value;
+    const cmin = document.getElementById('w-cardio-min').value;
+    hr = parseInt(document.getElementById('w-cardio-hr').value) || 0;
+    detail = ct + (cmin ? ' · ' + cmin + ' min' : '') + (hr ? ' · ' + hr + ' bpm' : '');
+  }
+
+  const workout = { type, detail, notes, date, km, vol, hr, pace, id: Date.now() };
+  S.workouts.unshift(workout);
+  saveState();
+  updateDashboard();
+  renderHistory();
+  checkAchievements(workout);
+  showToast('Entreno guardado ✓');
+  // reset
+  document.getElementById('w-notes').value = '';
+  document.getElementById('w-date').value = today;
+}
+
+function deleteWorkout(id) {
+  S.workouts = S.workouts.filter(w => w.id !== id);
+  saveState();
+  updateDashboard();
+  renderHistory();
+  showToast('Entreno eliminado');
+}
+
+// ══════════════════════════════════════════════════════════
+// BODY
+// ══════════════════════════════════════════════════════════
+function calcLean() {
+  const w = parseFloat(document.getElementById('b-w').value);
+  const f = parseFloat(document.getElementById('b-f').value);
+  if (w > 0 && f > 0) document.getElementById('b-lean').value = (w * (1 - f / 100)).toFixed(1) + ' kg';
+}
+
+function saveBody() {
+  const w = parseFloat(document.getElementById('b-w').value);
+  if (!w) { alert('Ingresa tu peso'); return; }
+  const f = parseFloat(document.getElementById('b-f').value) || 0;
+  const waist = document.getElementById('b-waist').value;
+  const date = document.getElementById('b-date').value;
+  const lean = w * (1 - f / 100);
+  S.body.unshift({ w, f, waist, date, lean, id: Date.now() });
+  saveState();
+  restoreBodyCurrent();
+  renderBodyChart();
+  document.getElementById('dash-peso').textContent = w.toFixed(1);
+  showToast('Medición guardada ✓');
+  checkAchievements({ type: 'body', w });
+}
+
+function restoreBodyCurrent() {
+  if (!S.body.length) return;
+  const b = S.body[0];
+  const el = document.getElementById('body-current');
+  el.style.display = 'grid';
+  document.getElementById('bc-w').textContent = b.w.toFixed(1);
+  document.getElementById('bc-lean').textContent = b.lean.toFixed(1);
+  document.getElementById('bc-fat').textContent = b.f.toFixed(1);
+  const diff = 70 - b.w;
+  document.getElementById('bc-prog').textContent = diff > 0 ? '+' + diff.toFixed(1) : diff.toFixed(1);
+  document.getElementById('dash-peso').textContent = b.w.toFixed(1);
+}
+
+// ══════════════════════════════════════════════════════════
+// NUTRITION
+// ══════════════════════════════════════════════════════════
+function saveNutrition() {
+  const kcal = parseInt(document.getElementById('n-kcal').value);
+  if (!kcal) { alert('Ingresa las calorías'); return; }
+  const p = parseInt(document.getElementById('n-p').value) || 0;
+  const c = parseInt(document.getElementById('n-c').value) || 0;
+  const f = parseInt(document.getElementById('n-f').value) || 0;
+  const date = document.getElementById('n-date').value;
+  const idx = S.nutrition.findIndex(n => n.date === date);
+  const entry = { kcal, p, c, f, date };
+  if (idx >= 0) S.nutrition[idx] = entry; else S.nutrition.unshift(entry);
+  saveState();
+  updateNutrition();
+  updateDashboard();
+  renderMacroChart();
+  showToast('Nutrición guardada ✓');
+}
+
+function updateNutrition() {
+  if (!S.nutrition.length) return;
+  const l = S.nutrition[0];
+  document.getElementById('nm-k').textContent = l.kcal;
+  document.getElementById('nm-p').textContent = l.p || '—';
+  const avg = Math.round(S.nutrition.slice(0, 7).reduce((s, n) => s + n.kcal, 0) / Math.min(7, S.nutrition.length));
+  document.getElementById('nm-avg').textContent = avg;
+  const bal = l.kcal - 2900;
+  document.getElementById('nm-bal').textContent = (bal >= 0 ? '+' : '') + bal;
+}
+
+// ══════════════════════════════════════════════════════════
+// PRs
+// ══════════════════════════════════════════════════════════
+function savePR() {
+  const name = document.getElementById('pr-name').value;
+  const type = document.getElementById('pr-type').value;
+  const val = document.getElementById('pr-val').value;
+  const date = document.getElementById('pr-date').value;
+  if (!name || !val) { alert('Completa nombre y valor'); return; }
+  S.prs.unshift({ name, type, val, date, id: Date.now() });
+  saveState();
+  renderPRs();
+  showToast('PR guardado ✓ 🏆');
+  showAchievement('🏆', '¡Nuevo PR!', name + ' — ' + val);
+}
+
+function renderPRs() {
+  const el = document.getElementById('pr-extra');
+  if (!el || !S.prs.length) return;
+  el.innerHTML = S.prs.map(pr => `
+    <div class="pr-row">
+      <div><div class="pr-name">${pr.name}</div><div class="pr-meta">${pr.date}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge b-${pr.type}">${pr.type === 'strength' ? 'Fuerza' : pr.type === 'running' ? 'Running' : 'Hyrox'}</span>
+        <div class="pr-val">${pr.val}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// RACE PROGRESS
+// ══════════════════════════════════════════════════════════
+function renderRaceProgress(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = S.races.map(r => `
+    <div class="race-card ${r.status}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="race-name">${r.name}</div>
+          <div class="race-meta">${r.date || 'Fecha por definir'} · Objetivo: ${r.target}</div>
+        </div>
+        <span class="badge ${r.status === 'done' ? 'b-ok' : r.status === 'upcoming' ? 'b-hyrox' : 'b-running'}">${r.status === 'done' ? '✓ Completada' : r.status === 'upcoming' ? 'Por correr' : 'En progreso'}</span>
+      </div>
+      ${r.result ? `<div class="race-status">🏁 Resultado: <strong>${r.result}</strong></div>` : ''}
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <input type="text" placeholder="Fecha (2026-06-15)" value="${r.date}" onchange="updateRace(${r.id},'date',this.value)"
+          style="flex:1;padding:6px 10px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg3);color:var(--text);font-size:12px;font-family:'Space Grotesk',sans-serif;">
+        <input type="text" placeholder="Resultado (1:34:22)" value="${r.result}" onchange="updateRace(${r.id},'result',this.value)"
+          style="flex:1;padding:6px 10px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg3);color:var(--text);font-size:12px;font-family:'JetBrains Mono',monospace;">
+        <select onchange="updateRace(${r.id},'status',this.value)"
+          style="padding:6px 8px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg3);color:var(--text);font-size:12px;">
+          <option value="upcoming" ${r.status==='upcoming'?'selected':''}>Por correr</option>
+          <option value="active" ${r.status==='active'?'selected':''}>En progreso</option>
+          <option value="done" ${r.status==='done'?'selected':''}>Completada</option>
+        </select>
+      </div>
+    </div>`).join('');
+}
+
+function updateRace(id, field, val) {
+  const r = S.races.find(r => r.id === id);
+  if (r) { r[field] = val; saveState(); renderRaceProgress('race-progress-dash'); renderRaceProgress('race-progress-prs'); }
+}
+
+// ══════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════
+function getWeekWorkouts() {
+  const now = new Date(), day = now.getDay() === 0 ? 6 : now.getDay() - 1;
+  const mon = new Date(now); mon.setDate(now.getDate() - day);
+  return S.workouts.filter(w => w.date >= mon.toISOString().split('T')[0]);
+}
+
+function updateDashboard() {
+  const week = getWeekWorkouts();
+  const sc = week.filter(w => w.type === 'strength').length;
+  const rkm = week.filter(w => w.type === 'running' || w.type === 'hyrox').reduce((s, w) => s + w.km, 0);
+  const cc = week.filter(w => w.type === 'cardio').length;
+
+  document.getElementById('prog-s-lbl').textContent = sc + '/3';
+  document.getElementById('fill-s').style.width = Math.min(100, (sc / 3) * 100) + '%';
+  document.getElementById('prog-r-lbl').textContent = rkm.toFixed(1) + ' / 25 km';
+  document.getElementById('fill-r').style.width = Math.min(100, (rkm / 25) * 100) + '%';
+  document.getElementById('dash-week-count').textContent = week.length;
+
+  const r7 = S.nutrition.slice(0, 7);
+  if (r7.length) {
+    const avg = Math.round(r7.reduce((s, n) => s + n.kcal, 0) / r7.length);
+    document.getElementById('prog-k-lbl').textContent = avg + ' / 2800';
+    document.getElementById('fill-k').style.width = Math.min(100, (avg / 2800) * 100) + '%';
+  }
+  renderWeekDots(week);
+  renderRecentWorkouts();
+  renderRaceProgress('race-progress-dash');
+  renderAchievementsBadges();
+  updateNutrition();
+  restoreBodyCurrent();
+  renderPRs();
+}
+
+function renderWeekDots(week) {
+  const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  const now = new Date(), dow = now.getDay() === 0 ? 6 : now.getDay() - 1;
+  const mon = new Date(now); mon.setDate(now.getDate() - dow);
+  document.getElementById('week-display').innerHTML = days.map((d, i) => {
+    const dt = new Date(mon); dt.setDate(mon.getDate() + i);
+    const ds = dt.toISOString().split('T')[0];
+    const isToday = ds === today;
+    const wo = week.find(w => w.date === ds);
+    const cls = wo ? { strength: 's', running: 'r', hyrox: 'h', cardio: 'c' }[wo.type] || '' : (isToday ? 'today' : '');
+    const sym = wo ? { strength: 'F', running: 'R', hyrox: 'H', cardio: 'A' }[wo.type] || d : d;
+    return `<div class="wd"><div class="dot ${cls}">${sym}</div><div class="dl">${d}</div></div>`;
+  }).join('');
+}
+
+function renderRecentWorkouts() {
+  const el = document.getElementById('recent-list');
+  if (!S.workouts.length) { el.innerHTML = '<p style="font-size:13px;color:var(--text3)">Sin entrenamientos aún. ¡Registra el primero!</p>'; return; }
+  el.innerHTML = S.workouts.slice(0, 5).map(w => `
+    <div class="log-item">
+      <div>
+        <div class="log-main">${w.detail}</div>
+        ${w.notes ? '<div class="log-sub">' + w.notes + '</div>' : ''}
+      </div>
+      <div style="text-align:right">
+        <span class="badge b-${w.type}">${typeLabel(w.type)}</span>
+        <div class="log-sub" style="margin-top:4px">${w.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderHistory() {
+  const el = document.getElementById('w-history');
+  if (!S.workouts.length) { el.innerHTML = '<p style="font-size:13px;color:var(--text3)">Sin entrenamientos aún.</p>'; return; }
+  el.innerHTML = S.workouts.slice(0, 20).map(w => `
+    <div class="log-item">
+      <button class="log-delete" onclick="deleteWorkout(${w.id})">✕</button>
+      <div>
+        <div class="log-main">${w.detail}</div>
+        ${w.notes ? '<div class="log-sub">' + w.notes + '</div>' : ''}
+      </div>
+      <div style="text-align:right">
+        <span class="badge b-${w.type}">${typeLabel(w.type)}</span>
+        <div class="log-sub" style="margin-top:4px">${w.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+function typeLabel(t) {
+  return { strength: 'Fuerza', running: 'Running', hyrox: 'Hyrox', cardio: 'Cardio' }[t] || t;
+}
+
+// ══════════════════════════════════════════════════════════
+// ACHIEVEMENTS
+// ══════════════════════════════════════════════════════════
+const ACHIEVEMENT_DEFS = [
+  { id: 'first_workout', icon: '🔥', title: '¡Primer entreno!', desc: 'Comenzaste tu journey híbrido.', check: s => s.workouts.length >= 1 },
+  { id: 'first_run', icon: '👟', title: 'Primer kilómetro', desc: 'Completaste tu primera carrera.', check: s => s.workouts.some(w => w.type === 'running') },
+  { id: 'first_strength', icon: '💪', title: 'Primera sesión de fuerza', desc: 'El Hybrid Tax empieza aquí.', check: s => s.workouts.some(w => w.type === 'strength') },
+  { id: 'week_complete', icon: '⚡', title: 'Semana completa TCM', desc: '3 fuerza + 3 runs en una semana.', check: s => checkWeekComplete(s) },
+  { id: 'run_10km', icon: '🏃', title: '10 km en un run', desc: 'Base aeróbica sólida.', check: s => s.workouts.some(w => w.type === 'running' && w.km >= 10) },
+  { id: 'run_15km', icon: '🌟', title: 'Long Run 15 km', desc: 'El motor del hybrid empieza a rugir.', check: s => s.workouts.some(w => w.type === 'running' && w.km >= 15) },
+  { id: 'run_20km', icon: '🚀', title: '20 km — Modo Melbourne activado', desc: 'Ritmo de preparación de media maratón.', check: s => s.workouts.some(w => w.type === 'running' && w.km >= 20) },
+  { id: 'total_50km', icon: '🗺️', title: '50 km acumulados', desc: 'La base está construida.', check: s => s.workouts.filter(w=>w.type==='running').reduce((a,w)=>a+w.km,0) >= 50 },
+  { id: 'total_100km', icon: '💯', title: '100 km running', desc: 'Atleta híbrido de verdad.', check: s => s.workouts.filter(w=>w.type==='running').reduce((a,w)=>a+w.km,0) >= 100 },
+  { id: 'hyrox_sim', icon: '🏋️', title: 'Primer simulacro Hyrox', desc: 'Melbourne cada vez más cerca.', check: s => s.workouts.some(w => w.type === 'hyrox') },
+  { id: 'body_measured', icon: '📊', title: 'Medición corporal', desc: 'Lo que se mide, mejora.', check: s => s.body.length >= 1 },
+  { id: 'nutrition_tracked', icon: '🥗', title: 'Primer día nutricional', desc: 'Pagando el Hybrid Tax.', check: s => s.nutrition.length >= 1 },
+  { id: 'ten_workouts', icon: '🔟', title: '10 entrenos registrados', desc: 'El hábito está tomando forma.', check: s => s.workouts.length >= 10 },
+  { id: 'twenty_workouts', icon: '💥', title: '20 entrenos — ¡Consistencia!', desc: 'Esto ya es un estilo de vida.', check: s => s.workouts.length >= 20 },
+  { id: 'new_pr', icon: '🏆', title: 'Nuevo PR registrado', desc: 'Más fuerte, más rápido.', check: s => s.prs.length >= 1 },
+];
+
+function checkWeekComplete(s) {
+  const now = new Date(), day = now.getDay() === 0 ? 6 : now.getDay() - 1;
+  const mon = new Date(now); mon.setDate(now.getDate() - day);
+  const monStr = mon.toISOString().split('T')[0];
+  const week = s.workouts.filter(w => w.date >= monStr);
+  return week.filter(w => w.type === 'strength').length >= 3 &&
+    week.filter(w => w.type === 'running').length >= 3;
+}
+
+function checkAchievements(trigger) {
+  ACHIEVEMENT_DEFS.forEach(def => {
+    if (!S.achievements.includes(def.id) && def.check(S)) {
+      S.achievements.push(def.id);
+      saveState();
+      showAchievement(def.icon, def.title, def.desc);
+      setTimeout(renderAchievementsBadges, 300);
+    }
+  });
+}
+
+function showAchievement(icon, title, desc) {
+  const overlay = document.getElementById('achievement-overlay');
+  const toast = document.createElement('div');
+  toast.className = 'achievement-toast';
+  toast.innerHTML = `<div class="ach-icon">${icon}</div><div><div class="ach-title">${title}</div><div class="ach-desc">${desc}</div></div>`;
+  overlay.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('fade-out');
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+function renderAchievementsBadges() {
+  const el = document.getElementById('achievements-list');
+  if (!el) return;
+  if (!S.achievements.length) {
+    el.innerHTML = '<span style="font-size:12px;color:var(--text3)">Completa tu primer entreno para empezar a desbloquear logros.</span>';
+    return;
+  }
+  el.innerHTML = S.achievements.map(id => {
+    const def = ACHIEVEMENT_DEFS.find(d => d.id === id);
+    if (!def) return '';
+    return `<span class="badge b-ok" title="${def.desc}" style="padding:5px 10px;font-size:11px;">${def.icon} ${def.title}</span>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// AUDIT
+// ══════════════════════════════════════════════════════════
+function setAudit(type, val, btn) {
+  const container = document.getElementById('audit-' + type);
+  container.querySelectorAll('.audit-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  if (type === 'strength') S.auditStrength = val;
+  else S.auditEndurance = val;
+  saveState();
+  if (S.auditStrength > 0 && S.auditEndurance > 0) showAuditResult();
+}
+
+function showAuditResult() {
+  const el = document.getElementById('audit-result');
+  const s = S.auditStrength, e = S.auditEndurance;
+  let msg = '', color = 'var(--purple)';
+  if (s >= 4 && e <= 2) { msg = '🏋️ <strong>Bias de Fuerza alto</strong> — Prioriza volumen aeróbico. Más Z2, más Long Runs. Tu base de fuerza soportará el running sin problema.'; color = 'var(--green)'; }
+  else if (e >= 4 && s <= 2) { msg = '🏃 <strong>Bias de Resistencia alto</strong> — Necesitas construir más masa muscular para el Hyrox. Prioriza sesiones de fuerza con carga progresiva y proteína ≥ 2.2g/kg.'; color = 'var(--purple)'; }
+  else if (s <= 2 && e <= 2) { msg = '🌱 <strong>Ambos bajos — Base de Fuerza primero</strong> — Es más fácil agregar resistencia sobre un frame fuerte que construir músculo siendo frágil. Empieza con el split de fuerza y agrega running gradualmente.'; color = 'var(--amber)'; }
+  else if (s >= 4 && e >= 4) { msg = '⚡ <strong>Atleta Híbrido equilibrado</strong> — Sigue el split TCM balanceado. Ajusta semana a semana según cómo te sientes. El foco ahora es la especificidad para Melbourne.'; color = 'var(--green)'; }
+  else { msg = `💡 <strong>Balance moderado</strong> (Fuerza ${s}/5 · Resistencia ${e}/5) — Sigue el split semanal TCM sin modificaciones. Revisa en 4-6 semanas para ajustar el bias según progreso.`; }
+  el.innerHTML = msg;
+  el.style.borderLeft = '3px solid ' + color;
+  el.classList.add('show');
+}
+
+function restoreAudit() {
+  if (S.auditStrength > 0) {
+    const btns = document.getElementById('audit-strength').querySelectorAll('.audit-btn');
+    btns[S.auditStrength - 1].classList.add('selected');
+  }
+  if (S.auditEndurance > 0) {
+    const btns = document.getElementById('audit-endurance').querySelectorAll('.audit-btn');
+    btns[S.auditEndurance - 1].classList.add('selected');
+  }
+  if (S.auditStrength > 0 && S.auditEndurance > 0) showAuditResult();
+}
+
+// ══════════════════════════════════════════════════════════
+// STRAVA
+// ══════════════════════════════════════════════════════════
+function checkStravaConnection() {
+  if (S.stravaToken) {
+    document.getElementById('strava-not-connected').style.display = 'none';
+    document.getElementById('strava-connected').style.display = 'block';
+    document.getElementById('strava-athlete-name').textContent = S.stravaAthlete ? S.stravaAthlete.firstname + ' ' + S.stravaAthlete.lastname : 'Conectado';
+    document.getElementById('strava-athlete-meta').textContent = S.stravaAthlete ? 'ID: ' + S.stravaAthlete.id : '';
+    renderStravaHistory();
+    computeStravaStats();
+  }
+}
+
+function saveStravaToken() {
+  const token = document.getElementById('strava-token-input').value.trim();
+  if (!token) { alert('Pega tu access token'); return; }
+  S.stravaToken = token;
+  saveState();
+  fetchStravaAthlete();
+}
+
+function connectStrava() {
+  document.getElementById('strava-token-input').focus();
+  showToast('Pega tu Access Token de Strava abajo 👇');
+}
+
+function disconnectStrava() {
+  if (!confirm('¿Desconectar Strava?')) return;
+  S.stravaToken = null; S.stravaAthlete = null; S.stravaActivities = [];
+  saveState();
+  document.getElementById('strava-not-connected').style.display = '';
+  document.getElementById('strava-connected').style.display = 'none';
+  showToast('Strava desconectado');
+}
+
+async function fetchStravaAthlete() {
+  try {
+    const res = await fetch('https://www.strava.com/api/v3/athlete', {
+      headers: { 'Authorization': 'Bearer ' + S.stravaToken }
+    });
+    if (!res.ok) throw new Error('Token inválido');
+    S.stravaAthlete = await res.json();
+    saveState();
+    checkStravaConnection();
+    fetchStravaActivities();
+    showToast('¡Strava conectado! ✓');
+    showAchievement('🟠', '¡Strava conectado!', 'Tus actividades se sincronizarán automáticamente.');
+  } catch(e) {
+    alert('Error al conectar: ' + e.message + '\nVerifica tu access token.');
+  }
+}
+
+async function fetchStravaActivities() {
+  if (!S.stravaToken) return;
+  showToast('Cargando actividades...');
+  try {
+    // Fetch last 6 months
+    const after = Math.floor(Date.now() / 1000) - (180 * 24 * 3600);
+    const res = await fetch(
+      `https://www.strava.com/api/v3/athlete/activities?per_page=50&after=${after}`,
+      { headers: { 'Authorization': 'Bearer ' + S.stravaToken } }
+    );
+    if (!res.ok) throw new Error('Error al obtener actividades');
+    const activities = await res.json();
+    S.stravaActivities = activities;
+    saveState();
+    renderStravaActivities(activities);
+    computeStravaStats();
+    showToast(activities.length + ' actividades cargadas ✓');
+  } catch(e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+function renderStravaActivities(activities) {
+  const el = document.getElementById('strava-activities-list');
+  if (!activities.length) { el.innerHTML = '<p style="font-size:13px;color:var(--text3)">No se encontraron actividades recientes.</p>'; return; }
+  el.innerHTML = activities.slice(0, 15).map(a => {
+    const km = (a.distance / 1000).toFixed(1);
+    const mins = Math.floor(a.moving_time / 60);
+    const pace = km > 0 ? (() => { const p = mins/km; return Math.floor(p)+':'+ String(Math.round((p%1)*60)).padStart(2,'0'); })() : '—';
+    const type = a.sport_type || a.type;
+    const badgeClass = type.includes('Run') ? 'b-running' : type.includes('Ride') ? 'b-cardio' : 'b-strength';
+    return `
+      <div class="strava-activity">
+        <div>
+          <div class="strava-act-name">${a.name}</div>
+          <div class="strava-act-meta">${a.start_date_local?.slice(0,10)} · ${km} km · ${mins} min · ${pace}/km${a.average_heartrate ? ' · ' + Math.round(a.average_heartrate) + ' bpm' : ''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge ${badgeClass}">${type}</span>
+          <button class="btn sm" onclick="importStravaActivity(${a.id})" style="font-size:11px;">Importar</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function importStravaActivity(id) {
+  const a = S.stravaActivities.find(x => x.id === id);
+  if (!a) return;
+  const km = parseFloat((a.distance / 1000).toFixed(1));
+  const mins = Math.floor(a.moving_time / 60);
+  const pace = km > 0 ? (() => { const p = mins/km; return Math.floor(p)+':'+ String(Math.round((p%1)*60)).padStart(2,'0'); })() : '';
+  const type = (a.sport_type || a.type).includes('Run') ? 'running' : 'cardio';
+  const hr = a.average_heartrate ? Math.round(a.average_heartrate) : 0;
+  const workout = {
+    type, km, hr, pace, vol: 0, notes: 'Importado de Strava',
+    detail: `${a.name} · ${km} km @ ${pace}/km${hr ? ' · ' + hr + ' bpm' : ''}`,
+    date: a.start_date_local?.slice(0, 10) || today,
+    id: Date.now() + Math.random()
+  };
+  // avoid duplicates
+  if (!S.workouts.some(w => w.detail === workout.detail && w.date === workout.date)) {
+    S.workouts.unshift(workout);
+    S.workouts.sort((a, b) => b.date.localeCompare(a.date));
+    saveState();
+    updateDashboard();
+    renderHistory();
+    checkAchievements(workout);
+    showToast('Actividad importada ✓');
+  } else {
+    showToast('Esta actividad ya fue importada');
+  }
+}
+
+function renderStravaHistory() {
+  if (!S.stravaActivities.length) return;
+  renderStravaActivities(S.stravaActivities);
+}
+
+function computeStravaStats() {
+  const now = Date.now();
+  const thirtyDaysAgo = now - 30 * 24 * 3600 * 1000;
+  const recent = S.stravaActivities.filter(a => new Date(a.start_date) >= thirtyDaysAgo);
+  const runs = recent.filter(a => (a.sport_type || a.type).includes('Run'));
+  const totalKm = runs.reduce((s, a) => s + a.distance / 1000, 0);
+  const totalMins = runs.reduce((s, a) => s + a.moving_time / 60, 0);
+  const avgPace = totalKm > 0 ? (() => { const p = totalMins/totalKm; return Math.floor(p)+':'+ String(Math.round((p%1)*60)).padStart(2,'0'); })() : '—';
+  document.getElementById('s-km').textContent = totalKm.toFixed(0);
+  document.getElementById('s-acts').textContent = recent.length;
+  document.getElementById('s-pace').textContent = avgPace;
+  document.getElementById('s-time').textContent = (totalMins / 60).toFixed(1);
+}
+
+// ══════════════════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════════════════
+let chartInstances = {};
+
+function destroyChart(id) {
+  if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+}
+
+const chartDefaults = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { ticks: { color: '#444455', font: { size: 10, family: 'JetBrains Mono' } }, grid: { color: 'rgba(255,255,255,0.03)' } },
+    y: { ticks: { color: '#444455', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.03)' } }
+  }
+};
+
+function renderAllStats() {
+  renderWeeklyStats();
+}
+
+function renderWeeklyStats() {
+  const now = new Date(), dow = now.getDay() === 0 ? 6 : now.getDay() - 1;
+  const mon = new Date(now); mon.setDate(now.getDate() - dow);
+  const days = ['L','M','X','J','V','S','D'];
+  const kmByDay = days.map((d, i) => {
+    const dt = new Date(mon); dt.setDate(mon.getDate() + i);
+    const ds = dt.toISOString().split('T')[0];
+    return S.workouts.filter(w => w.date === ds && (w.type==='running'||w.type==='hyrox')).reduce((s,w)=>s+w.km,0);
+  });
+  const week = getWeekWorkouts();
+  const wkKm = kmByDay.reduce((a,b)=>a+b,0);
+  const wkGym = week.filter(w=>w.type==='strength').length;
+  const wkVol = week.filter(w=>w.type==='strength').reduce((s,w)=>s+w.vol,0);
+  const wkCardio = week.filter(w=>w.type==='cardio').length;
+
+  document.getElementById('wk-km').textContent = wkKm.toFixed(1);
+  document.getElementById('wk-gym').textContent = wkGym;
+  document.getElementById('wk-vol').textContent = wkVol > 0 ? (wkVol/1000).toFixed(1)+'T' : '0';
+  document.getElementById('wk-cardio').textContent = wkCardio;
+
+  destroyChart('weeklyKm');
+  chartInstances['weeklyKm'] = new Chart(document.getElementById('weeklyKmChart'), {
+    type: 'bar',
+    data: { labels: days, datasets: [{ data: kmByDay, backgroundColor: days.map((_,i)=>kmByDay[i]>0?'rgba(52,211,153,0.6)':'rgba(52,211,153,0.1)'), borderColor: 'rgba(52,211,153,0.8)', borderWidth: 1, borderRadius: 4 }] },
+    options: { ...chartDefaults, plugins: { legend:{display:false} }, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => v+'km' } } } }
+  });
+
+  const typeCounts = { Fuerza: wkGym, Running: week.filter(w=>w.type==='running').length, Hyrox: week.filter(w=>w.type==='hyrox').length, Cardio: wkCardio };
+  destroyChart('weeklyType');
+  chartInstances['weeklyType'] = new Chart(document.getElementById('weeklyTypeChart'), {
+    type: 'doughnut',
+    data: { labels: Object.keys(typeCounts), datasets: [{ data: Object.values(typeCounts), backgroundColor: ['rgba(167,139,250,0.7)','rgba(52,211,153,0.7)','rgba(251,191,36,0.7)','rgba(96,165,250,0.7)'], borderWidth: 0 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins: { legend:{ display:true, position:'bottom', labels:{ color:'#7a7a8a', boxWidth:10, font:{size:11} } } } }
+  });
+}
+
+function renderMonthlyStats() {
+  const now = new Date();
+  const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+  const monthWorkouts = S.workouts.filter(w => w.date >= firstOfMonth);
+  const moKm = monthWorkouts.filter(w=>w.type==='running'||w.type==='hyrox').reduce((s,w)=>s+w.km,0);
+  const moSessions = monthWorkouts.length;
+  const moDays = new Set(monthWorkouts.map(w=>w.date)).size;
+  const daysInMonth = now.getDate();
+  document.getElementById('mo-km').textContent = moKm.toFixed(0);
+  document.getElementById('mo-sessions').textContent = moSessions;
+  document.getElementById('mo-days').textContent = moDays;
+  document.getElementById('mo-rest').textContent = daysInMonth - moDays;
+
+  // Weekly km for last 4 weeks
+  const weeks = [];
+  for (let i = 3; i >= 0; i--) {
+    const wStart = new Date(now); wStart.setDate(now.getDate() - (now.getDay()||7) + 1 - i*7);
+    const wEnd = new Date(wStart); wEnd.setDate(wStart.getDate() + 6);
+    const ws = wStart.toISOString().split('T')[0], we = wEnd.toISOString().split('T')[0];
+    const km = S.workouts.filter(w=>w.date>=ws&&w.date<=we&&(w.type==='running'||w.type==='hyrox')).reduce((s,w)=>s+w.km,0);
+    const sess = S.workouts.filter(w=>w.date>=ws&&w.date<=we).length;
+    weeks.push({ label: 'Sem ' + (4-i), km, sess });
+  }
+
+  destroyChart('monthlyKm');
+  chartInstances['monthlyKm'] = new Chart(document.getElementById('monthlyKmChart'), {
+    type: 'bar',
+    data: { labels: weeks.map(w=>w.label), datasets: [{ label:'km', data: weeks.map(w=>w.km), backgroundColor:'rgba(52,211,153,0.5)', borderColor:'rgba(52,211,153,0.8)', borderWidth:1, borderRadius:4 }] },
+    options: { ...chartDefaults, plugins:{legend:{display:false}}, scales:{...chartDefaults.scales,y:{...chartDefaults.scales.y,ticks:{...chartDefaults.scales.y.ticks,callback:v=>v+'km'}}} }
+  });
+
+  destroyChart('monthlySessions');
+  chartInstances['monthlySessions'] = new Chart(document.getElementById('monthlySessionsChart'), {
+    type: 'bar',
+    data: { labels: weeks.map(w=>w.label), datasets: [{ label:'Sesiones', data: weeks.map(w=>w.sess), backgroundColor:'rgba(167,139,250,0.5)', borderColor:'rgba(167,139,250,0.8)', borderWidth:1, borderRadius:4 }] },
+    options: { ...chartDefaults, plugins:{legend:{display:false}} }
+  });
+}
+
+function renderProgressStats() {
+  // Last 8 weeks km
+  const now = new Date();
+  const weeks8 = [];
+  for (let i = 7; i >= 0; i--) {
+    const wStart = new Date(now); wStart.setDate(now.getDate() - (now.getDay()||7) + 1 - i*7);
+    const wEnd = new Date(wStart); wEnd.setDate(wStart.getDate() + 6);
+    const ws = wStart.toISOString().split('T')[0], we = wEnd.toISOString().split('T')[0];
+    const km = S.workouts.filter(w=>w.date>=ws&&w.date<=we&&(w.type==='running'||w.type==='hyrox')).reduce((s,w)=>s+w.km,0);
+    weeks8.push({ label: 'S-' + i, km });
+  }
+
+  destroyChart('progressKm');
+  chartInstances['progressKm'] = new Chart(document.getElementById('progressKmChart'), {
+    type: 'line',
+    data: { labels: weeks8.map(w=>w.label), datasets: [{ data: weeks8.map(w=>w.km), borderColor:'#34d399', backgroundColor:'rgba(52,211,153,0.06)', tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:'#34d399' }] },
+    options: { ...chartDefaults, plugins:{legend:{display:false}}, scales:{...chartDefaults.scales,y:{...chartDefaults.scales.y,ticks:{...chartDefaults.scales.y.ticks,callback:v=>v+'km'}}} }
+  });
+
+  // Last 10 runs pace
+  const runs = S.workouts.filter(w=>w.type==='running'&&w.pace).slice(0,10).reverse();
+  const paceToNum = p => { if(!p) return null; const [m,s] = p.split(':'); return parseInt(m)+parseInt(s||0)/60; };
+  destroyChart('progressPace');
+  chartInstances['progressPace'] = new Chart(document.getElementById('progressPaceChart'), {
+    type: 'line',
+    data: { labels: runs.map(w=>w.date.slice(5)), datasets: [{ data: runs.map(w=>paceToNum(w.pace)), borderColor:'#a78bfa', backgroundColor:'rgba(167,139,250,0.06)', tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:'#a78bfa' }] },
+    options: { ...chartDefaults, plugins:{legend:{display:false}}, scales:{...chartDefaults.scales,y:{...chartDefaults.scales.y,reverse:true,ticks:{...chartDefaults.scales.y.ticks,callback:v=>{const m=Math.floor(v),s=Math.round((v-m)*60);return m+':'+String(s).padStart(2,'0')}}}} }
+  });
+
+  renderRaceTimeline();
+}
+
+function renderRaceTimeline() {
+  const el = document.getElementById('race-timeline');
+  if (!el) return;
+  el.innerHTML = S.races.map(r => `
+    <div class="race-card ${r.status}" style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="race-name">${r.name}</div>
+          <div class="race-meta">${r.date || 'Sin fecha'} · Objetivo: ${r.target}</div>
+        </div>
+        <span class="badge ${r.result ? 'b-ok' : 'b-hyrox'}">${r.result || r.target}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// CHARTS — Body & Macro
+// ══════════════════════════════════════════════════════════
+function renderBodyChart() {
+  const base = { w: 63.9, date: '2025-02-06' };
+  const data = [base, ...S.body.slice().reverse().map(b => ({ w: b.w, date: b.date }))];
+  if (data.length < 2) return;
+  destroyChart('body');
+  chartInstances['body'] = new Chart(document.getElementById('bodyChart'), {
+    type: 'line',
+    data: { labels: data.map(d => d.date.slice(5)), datasets: [{ label: 'Peso (kg)', data: data.map(d => d.w), borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,0.06)', tension: 0.3, fill: true, pointRadius: 5, pointBackgroundColor: '#a78bfa' }] },
+    options: { ...chartDefaults, plugins:{legend:{display:false}}, scales: { y: { min: 60, max: 77, ticks:{ color:'#444455', callback: v=>v+'kg' }, grid:{color:'rgba(255,255,255,0.03)'} }, x: { ticks:{color:'#444455'}, grid:{color:'rgba(255,255,255,0.03)'} } } }
+  });
+}
+
+function renderMacroChart() {
+  if (!S.nutrition.length) return;
+  const d = S.nutrition.slice(0, 7).reverse();
+  destroyChart('macro');
+  chartInstances['macro'] = new Chart(document.getElementById('macroChart'), {
+    type: 'bar',
+    data: { labels: d.map(n => n.date.slice(5)), datasets: [
+      { label:'Proteína', data: d.map(n=>n.p||0), backgroundColor:'rgba(167,139,250,0.7)', borderRadius:3 },
+      { label:'Carbos', data: d.map(n=>n.c||0), backgroundColor:'rgba(52,211,153,0.7)', borderRadius:3 },
+      { label:'Grasas', data: d.map(n=>n.f||0), backgroundColor:'rgba(251,191,36,0.7)', borderRadius:3 }
+    ]},
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:true, position:'bottom', labels:{ boxWidth:10, font:{size:11}, color:'#7a7a8a' } } }, scales: { x:{ticks:{color:'#444455'},grid:{color:'rgba(255,255,255,0.03)'}}, y:{ticks:{color:'#444455'},grid:{color:'rgba(255,255,255,0.03)'}} } }
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  setTimeout(() => { t.style.opacity = '0'; }, 2000);
+}
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+updateDashboard();
+restoreAudit();
+</script>
+</body>
+</html>
